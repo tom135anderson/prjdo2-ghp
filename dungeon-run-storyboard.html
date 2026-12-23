@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dungeon run storyboard</title>
+  <style>
+    :root { color-scheme: light; --paper: #fcf7eb; --ink: #282d26; --muted: #5c6255; --edge: #ded7c7; --green: #24634a; --blue: #176187; --rust: #963e30; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #ede9de; color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    main { width: min(100% - 2rem, 66rem); margin: 3rem auto; }
+    header { margin-bottom: 1.75rem; }
+    h1, h2 { font-family: Georgia, serif; line-height: 1.08; }
+    h1 { font-size: clamp(2.1rem, 7vw, 4.5rem); margin: 0 0 .85rem; }
+    h2 { font-size: clamp(1.65rem, 4vw, 2.6rem); margin: 0 0 .5rem; }
+    p { margin: .35rem 0; }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    nav a { border: 1px solid #bcbcab; border-radius: 4px; padding: .35rem .65rem; color: var(--green); background: var(--paper); text-underline-offset: .2em; }
+    a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    section { margin-block: 1.5rem; background: var(--paper); border: 1px solid var(--edge); border-radius: 10px; padding: clamp(1rem, 3vw, 2rem); scroll-margin-top: 1rem; break-inside: avoid; }
+    .when { display: block; margin-bottom: .55rem; font-weight: 700; font-size: .83rem; color: var(--muted); }
+    figure { margin: 1rem 0 0; }
+    .sketch { display: block; width: 100%; height: auto; background: #fffaf0; border: 1px solid var(--edge); border-radius: 6px; }
+    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    figcaption { color: var(--muted); margin-top: .65rem; }
+    svg text { font: 700 26px system-ui, sans-serif; fill: var(--ink); }
+    svg .small { font-size: 23px; }
+    svg .green-text { fill: var(--green); }
+    svg .blue-text { fill: var(--blue); }
+    svg .rust-text { fill: var(--rust); }
+    svg .earth { fill: #e8dec8; }
+    svg .stone { fill: none; stroke: #716858; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    svg .walk, svg .dive, svg .guide { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+    svg .walk { stroke: var(--green); marker-end: url(#walk-tip); }
+    svg .dive { stroke: var(--blue); stroke-dasharray: 12 10; marker-end: url(#dive-tip); }
+    svg .guide { stroke: #885a1d; stroke-dasharray: 3 14; marker-end: url(#guide-tip); }
+    svg .alert { fill: none; stroke: var(--rust); stroke-width: 5; stroke-linecap: round; }
+    .outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+    .outcomes > div { border-left: 3px solid var(--green); padding-left: .85rem; }
+    .outcomes > div + div { border-color: var(--rust); }
+    .outcomes p:first-child { margin-top: 0; }
+    @media (max-width: 540px) { main { width: calc(100% - 1rem); margin: 1.3rem auto; } .outcomes { grid-template-columns: 1fr; } }
+    @media print { body { background: white; } main { width: 100%; margin: 0; } nav { display: none; } section { page-break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <marker id="walk-tip" viewBox="0 0 18 18" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto" markerUnits="userSpaceOnUse"><path d="m3 3 11 6-11 6" fill="none" stroke="#24634a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      <marker id="guide-tip" viewBox="0 0 18 18" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto" markerUnits="userSpaceOnUse"><path d="m3 3 11 6-11 6" fill="none" stroke="#885a1d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      <marker id="dive-tip" viewBox="0 0 18 18" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto" markerUnits="userSpaceOnUse"><path d="m3 3 11 6-11 6" fill="none" stroke="#176187" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+      <g id="door" stroke="#24634a" stroke-width="5" fill="none"><path d="M0 0v-48q0-20 23-20t23 20V0"/><circle cx="35" cy="-25" r="2"/></g>
+      <g id="person" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" fill="#fffaf0"><circle cx="0" cy="-28" r="6"/><path d="M0-22v11m-8-6 8-1 9 3M0-11l-7 10m7-10 8 10" fill="none"/></g>
+      <g id="chest" stroke="#71522c" stroke-width="4" stroke-linejoin="round"><path d="M0 0v-26l9-9h38l9 9V0Z" fill="#dec18b"/><path d="M0-21h56m-29 0v8" fill="none"/></g>
+      <g id="artifact-gem" stroke="#885a1d" stroke-width="4" stroke-linejoin="round"><path d="m0-36 18 14L0 0l-18-22Z" fill="#f1c16a"/><path d="M-17-22h34" fill="none"/></g>
+      <g id="coin" stroke="#885a1d" stroke-width="3" fill="#f1c16a"><ellipse cx="0" cy="0" rx="7" ry="10"/></g>
+      <g id="upper-rock"><path class="earth" d="M28 179h242v20H28zm360 0h550v20H388z"/><path class="stone" d="M28 179h242l12 7m94 0 12-7h550"/></g>
+      <g id="intact-bridge" class="stone"><path d="M270 179h118m-118 7h118m-102-14v16m19-16v16m19-16v16m19-16v16m19-16v16m19-16v16"/></g>
+      <g id="ladder" class="stone"><path d="M0 0v108m18-108v108M0 12h18M0 26h18M0 40h18M0 54h18M0 68h18M0 82h18M0 96h18"/></g>
+    </defs>
+  </svg>
+
+  <main>
+    <header>
+      <h1>One run through the dungeon</h1>
+      <p>Find the artifact and get out. Once you have it, decide whether to risk a longer escape for the loot bonus.</p>
+      <nav aria-label="Storyboard scenes">
+        <a href="#enter">Enter</a><a href="#junction">Pass the guard</a><a href="#artifact">Find the artifact</a><a href="#choice">Make the choice</a><a href="#escape">Escape</a>
+      </nav>
+    </header>
+
+    <section id="enter" aria-labelledby="enter-title">
+      <span class="when">Scene 1 · Minutes 0–4</span>
+      <h2 id="enter-title">Follow the compass</h2>
+      <figure>
+        <svg class="sketch" viewBox="0 0 960 225" role="img" aria-label="The player steps through the exit door. Their compass points across the bridge and deeper into the dungeon.">
+          <use href="#upper-rock"/><use href="#intact-bridge"/>
+          <use href="#door" x="79" y="179"/>
+          <use href="#person" x="184" y="178" style="color:#24634a"/>
+          <circle cx="189" cy="103" r="22" fill="#fffaf0" stroke="#885a1d" stroke-width="4"/>
+          <path d="m176 108 26-11-10 14Z" fill="#885a1d"/>
+          <path class="guide" d="M225 104q83-4 146 42t172 3"/>
+          <text x="72" y="92" class="green-text">Exit</text><text x="245" y="79">Compass points deeper</text>
+          <text x="490" y="135" class="small">Junction</text>
+        </svg>
+        <figcaption>The exit is behind you. The compass points straight at the artifact, even when the direct route is blocked.</figcaption>
+      </figure>
+    </section>
+
+    <section id="junction" aria-labelledby="junction-title">
+      <span class="when">Scene 2 · Minutes 4–8</span>
+      <h2 id="junction-title">Let the guard pass</h2>
+      <figure>
+        <svg class="sketch" viewBox="0 0 960 265" role="img" aria-label="The player hides behind a stone pillar as a guard patrols the junction. Beyond the patrol are loose coins and a view into the side vault.">
+          <use href="#upper-rock"/><use href="#intact-bridge"/>
+          <path d="M450 179v-79h26v79" class="earth"/><path class="stone" d="M450 179v-79h26v79"/>
+          <use href="#person" x="427" y="178" style="color:#24634a"/>
+          <use href="#person" x="568" y="178" style="color:#963e30"/>
+          <path class="alert" d="M580 142h61m-10-6 10 6-10 6"/>
+          <use href="#coin" x="682" y="165"/><use href="#coin" x="700" y="165"/>
+          <path class="stone" d="M750 180v61h132v-61m-110 13v27m22-27v27m22-27v27m22-27v27"/>
+          <use href="#chest" x="815" y="239"/>
+          <text x="374" y="77" class="green-text">Hide briefly</text><text x="542" y="113" class="rust-text">Guard</text>
+          <text x="661" y="136" class="small">15 coins</text><text x="765" y="80">Side vault</text><path class="stone" d="M827 92v54"/>
+        </svg>
+        <figcaption>Wait behind cover, then move while the guard faces away. Pick up 15 coins and notice the cache in the side vault.</figcaption>
+      </figure>
+    </section>
+
+    <section id="artifact" aria-labelledby="artifact-title">
+      <span class="when">Scene 3 · Around minute 10</span>
+      <h2 id="artifact-title">Take the artifact</h2>
+      <figure>
+        <svg class="sketch" viewBox="0 0 960 225" role="img" aria-label="The artifact sits on a pedestal at the far right. Taking it creates an alert. The return arrow points back to the junction.">
+          <use href="#upper-rock"/><use href="#intact-bridge"/>
+          <path class="stone" d="M938 179V92q0-45-50-45h-88"/>
+          <path class="earth" d="M844 179v-32h49v32z"/><path class="stone" d="M844 179v-32h49v32"/>
+          <use href="#artifact-gem" x="869" y="145"/>
+          <use href="#person" x="811" y="178" style="color:#24634a"/>
+          <path class="alert" d="m870 93 0-12m20 18 8-9m-47 9-8-9"/>
+          <path class="walk" d="M783 153H511"/>
+          <text x="492" y="123" class="green-text">Back to the junction</text><text x="750" y="72" class="small">Artifact · 60 points</text>
+        </svg>
+        <figcaption>Taking the artifact triggers a warning. A nearby guard comes to investigate, and all guards along the way out go on high alert. You have 75 of 100 bonus points. Carrying the artifact out is enough to succeed.</figcaption>
+      </figure>
+    </section>
+
+    <section id="choice" aria-labelledby="choice-title">
+      <span class="when">Scene 4 · At the junction</span>
+      <h2 id="choice-title">Leave now or go for the bonus?</h2>
+      <figure>
+        <svg class="sketch" viewBox="0 0 960 270" role="img" aria-label="At the junction the player can go left across the intact bridge toward the exit or descend into the side vault for the coin cache.">
+          <use href="#upper-rock"/><use href="#intact-bridge"/>
+          <use href="#door" x="79" y="179"/><use href="#person" x="555" y="178" style="color:#24634a"/>
+          <path class="walk" d="M524 155H155"/>
+          <path class="walk" d="M586 150h96l36 64h67"/>
+          <path class="earth" d="M715 237h190v16H715z"/><path class="stone" d="M715 237h190"/>
+          <use href="#chest" x="810" y="237"/>
+          <text x="70" y="97" class="green-text">Exit</text><text x="253" y="117" class="green-text">Leave now</text>
+          <text x="496" y="117">Junction</text><text x="688" y="117" class="green-text">Go for the bonus</text>
+          <text x="797" y="190" class="small">+25 coins</text>
+        </svg>
+      </figure>
+      <div class="outcomes">
+        <div><p><strong>Leave with 75 points.</strong></p><p>Cross the intact bridge. Escape around minute 14 with the artifact and 15 coins.</p></div>
+        <div><p><strong>Go for 100 points.</strong></p><p>Open the cache for 25 more coins. You can see the linkage to the bridge before you commit. Taking the coins drops it.</p></div>
+      </div>
+    </section>
+
+    <section id="escape" aria-labelledby="escape-title">
+      <span class="when">Scene 5 · Bonus route · Around minute 22</span>
+      <h2 id="escape-title">Get out below the broken bridge</h2>
+      <figure>
+        <svg class="sketch" viewBox="0 0 960 440" role="img" aria-label="The bridge is down. From the open vault chest, take either the exposed ladder or the covered stair to the lower landing. Head left through the dry gallery or use the flooded shortcut with the breath upgrade. Both paths reach the exit ladder.">
+          <path class="earth" d="M28 132h242v20H28zm360 0h336v20H388zm355 0h91v20h-91zM133 258h484v18H133zm504 0h290v18H637z"/>
+          <path class="stone" d="M28 132h242l18 18M370 150l18-18h336m19 0h91M133 258h484m20 0h290"/>
+          <use href="#door" x="52" y="132"/><use href="#ladder" x="109" y="146"/><use href="#ladder" x="724" y="146"/>
+          <use href="#chest" x="765" y="132"/>
+          <path class="stone" d="M833 140h18v20h18v20h18v20h18v20h18v36m-85-131 52 18 37 43v36"/>
+          <path class="alert" d="m308 126 23 23m0-23-23 23"/>
+          <path class="walk" d="M762 105h-54v123"/><path class="walk" d="M829 102q103 31 104 122h-92"/>
+          <path class="walk" d="M824 238H745"/><path class="walk" d="M682 238H142"/><path class="walk" d="M94 250v-91"/>
+          <use href="#person" x="392" y="258" style="color:#963e30"/>
+          <path d="M147 341q20-10 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0h9v46H147Z" fill="#dcecf1"/>
+          <path class="dive" d="M627 260v103H146v-94"/>
+          <text x="46" y="46" class="green-text">Exit</text><text x="245" y="105" class="rust-text">Bridge down</text>
+          <text x="755" y="77">Vault</text><text x="533" y="198" class="small">Open ladder</text><text x="749" y="178" class="small">Covered</text><text x="749" y="204" class="small">stair</text>
+          <text x="698" y="304" class="small">Lower landing</text><text x="301" y="309" class="green-text">Dry gallery</text>
+          <text x="220" y="416" class="blue-text">Flooded shortcut · needs breath upgrade</text>
+        </svg>
+        <figcaption>Take the fast, exposed ladder or the slower, covered stair. The dry gallery always gets you back to the exit ladder. With the breath upgrade, you can swim under the guard. If the guard spots you, break line of sight to escape the chase. If it catches up, you lose one point of health and have a moment to run clear. Cross the exit threshold with the artifact to bank your loot, even during a chase. The artifact and 40 loose coins earn the 100-point bonus. A failed escape costs the artifact and the coins from this run.</figcaption>
+      </figure>
+    </section>
+  </main>
+</body>
+</html>
