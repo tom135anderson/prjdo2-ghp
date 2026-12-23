@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dungeon run · Design PRD</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #eee9df;
+      --paper: #faf6ed;
+      --ink: #272b25;
+      --muted: #555d50;
+      --line: #d7cebc;
+      --green: #245942;
+      --dark: #213b30;
+      --rust: #883c2c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    main, .hero-inner { width: min(70rem, calc(100% - 2rem)); margin-inline: auto; }
+    .hero { background: var(--dark); color: #fff9eb; padding: 2.5rem 0 2.75rem; border-bottom: 5px solid #a48652; }
+    .hero p { max-width: 62ch; }
+    .hero a { color: #fff0c8; }
+    h1, h2, h3 { font-family: Georgia, serif; line-height: 1.15; }
+    h1 { font-size: clamp(3rem, 8vw, 5.5rem); margin: .35em 0 .15em; letter-spacing: -.04em; }
+    h2 { font-size: clamp(1.8rem, 4vw, 2.55rem); margin: 0 0 .75rem; }
+    h3 { font-size: 1.25rem; margin: 0 0 .5rem; }
+    p { margin: .5rem 0; }
+    a { color: var(--green); text-underline-offset: .2em; }
+    :focus-visible { outline: 3px solid #9c4f23; outline-offset: 3px; }
+    nav { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; margin-top: 1.25rem; }
+    section { margin: 1rem 0; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); background: var(--paper); border-radius: .45rem; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 1rem 0 0; padding: 0; gap: .75rem; list-style: none; }
+    .facts li { border-top: 2px solid #a48652; padding-top: .6rem; }
+    .facts b { display: block; }
+    .flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .65rem; }
+    .flow li { padding: .7rem .85rem; border-left: 3px solid #8a9c79; background: #eeeede; }
+    .flow b { display: block; }
+    .outcomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; }
+    .outcomes article { padding: .9rem; border-top: 3px solid var(--green); background: #f0eee3; }
+    .outcomes article:last-child { border-color: var(--rust); }
+    .route { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+    .route:last-of-type { border-bottom: 0; }
+    .system-map { margin: 0; }
+    .system-map > div { display: grid; grid-template-columns: minmax(9rem, 1fr) 3fr; gap: .75rem; padding: .65rem 0; border-top: 1px solid var(--line); }
+    dt { font-weight: 750; }
+    dd { margin: 0; }
+    details { border: 1px solid var(--line); border-radius: .3rem; background: #fffaf0; margin: .45rem 0; }
+    summary { padding: .6rem .75rem; cursor: pointer; font-weight: 700; }
+    details[open] summary { border-bottom: 1px solid var(--line); }
+    .editor { padding: .8rem; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .9rem; }
+    .field { display: grid; align-content: start; gap: .2rem; font-size: .91rem; font-weight: 650; min-width: 0; }
+    input, textarea, button { font: inherit; }
+    input, textarea { width: 100%; min-width: 0; padding: .5rem; background: #fffdf7; color: var(--ink); border: 1px solid #9d9b88; border-radius: .2rem; font-weight: 400; }
+    textarea { resize: vertical; }
+    button { border: 1px solid var(--green); border-radius: .25rem; padding: .45rem .75rem; background: var(--green); color: white; cursor: pointer; }
+    button:hover { background: var(--dark); }
+    button:disabled { opacity: .55; cursor: default; }
+    form, .export { margin-block: 1rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem; }
+    .toolbar .field { flex: 1 1 15rem; }
+    .muted { color: var(--muted); }
+    #markdown { font: .9rem/1.5 ui-monospace, monospace; }
+    .group { margin: 1.3rem 0 .5rem; }
+    footer { padding: .35rem 0 2rem; }
+    @media (max-width: 44rem) {
+      .flow { grid-template-columns: repeat(2, 1fr); }
+      .outcomes { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 32rem) {
+      .facts, .flow, .fields, .system-map > div { grid-template-columns: 1fr; }
+      .system-map > div { gap: .15rem; }
+    }
+    @media print {
+      body { background: white; }
+      .hero { background: white; color: black; padding: 0; }
+      nav, .toolbar, .export, footer { display: none; }
+      .hero a { color: black; }
+      section { background: white; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <a href="Glossy.md">Glossy design index</a>
+      <h1>Dungeon run</h1>
+      <p>Run design PRD · 23 December 2026</p>
+      <p>Find the artifact, decide how much more to risk, and get back out. Decked Out 2 is the reference for extraction tension and deck progression. This dungeon uses an original side-view layout, routes, and encounters.</p>
+      <nav aria-label="In this document">
+        <a href="#scope">Scope</a>
+        <a href="#outcomes">Outcomes</a>
+        <a href="#interactions">Run interactions</a>
+        <a href="#examples">Two runs</a>
+        <a href="#system-map">System map</a>
+        <a href="#review">Review</a>
+        <a href="#worksheet">Worksheet</a>
+        <a href="#terms">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="scope">
+      <h2>Scope</h2>
+      <ul class="facts">
+        <li><b>One player</b>Side-view platforming and guard evasion.</li>
+        <li><b>10–30 minutes</b>Target length from entry to extraction or failure.</li>
+        <li><b>One fixed map</b>Route states, artifact locations, patrols, loot, and some secret rooms can vary.</li>
+      </ul>
+      <p>Walking, jumping, and climbing must always give the player a route to the artifact and back, even at zero stamina. Upgrades can open optional areas and shortcuts. The first successful extraction unlocks the next depth even below the loot target. The player can replay earlier depths. Deeper searches are harder to escape.</p>
+      <p><strong>Later design work.</strong> Enemy variants, the final boss, co-op, secret puzzles, advanced moves, and exact balance belong in later designs. The worksheet has space for known future topics.</p>
+    </section>
+
+    <section id="outcomes">
+      <h2>How the run ends</h2>
+      <div class="outcomes">
+        <article>
+          <h3>Successful extraction</h3>
+          <p>Cross the exit threshold with the artifact, even during a chase. This ends the run immediately and banks carried coins and the artifact's coin payout. The artifact also pays ember for the post-run card shop.</p>
+        </article>
+        <article>
+          <h3>Optional loot bonus</h3>
+          <p>Extract with at least 100 points to earn extra banked coins. The bonus is separate from loose coins and the artifact payout. Its coin amount is open.</p>
+        </article>
+        <article>
+          <h3>Failed escape</h3>
+          <p>Health reaching zero ends the run. Lose the artifact and loot picked up on this attempt. Banked coins, cards, unlocked depths, and earlier upgrades carry forward.</p>
+        </article>
+      </div>
+      <p>Leaving without the artifact and any abandon option still need a rule. Timing in the examples is for paper testing. A hard timeout is an open decision.</p>
+    </section>
+
+    <section id="interactions">
+      <h2>What the player does</h2>
+      <ol class="flow">
+        <li><b>1. Prepare</b>Choose an unlocked depth and equip a deck. At entry, the run picks an artifact location within that depth and rolls loot. Loot cards increase the chance of finds at eligible spots.</li>
+        <li><b>2. Navigate</b>Read the compass, inspect routes, and watch patrols. The compass points at the artifact across walls and gaps. Use cover, walk, jump, climb, or spend stamina to sprint.</li>
+        <li><b>3. Collect</b>Pick up coins, scattered food, and rare health boosts. Food restores the combined hunger and stamina meter. Decide whether each detour is worth the time and exposure.</li>
+        <li><b>4. Take the artifact</b>The player gets a clear warning. A nearby guard checks the pickup site. Guards on every open escape route show a visible high-alert cue and spot the player faster. Cover still blocks sight.</li>
+        <li><b>5. Choose a way out</b>Leave now or risk more loot. If chased, break line of sight. The guard checks the last place it saw you, then ends the chase if it still cannot see you. High alert lasts until the run ends. Guard contact costs one health and gives you a brief chance to get clear.</li>
+        <li><b>6. Extract and spend</b>Bank the payout at the exit. Spend ember on cards, then lose any unspent ember when the shop closes. Your first successful artifact pays enough ember for a low-tier card.</li>
+      </ol>
+      <p>The player starts with three health and a separate combined hunger and stamina meter. In the paper test, sprinting spends stamina. Waiting, walking, jumping, and climbing leave it alone.</p>
+      <h3>Interactable objects and cues</h3>
+      <dl class="system-map">
+        <div><dt>Compass and bridge</dt><dd>Read the artifact direction and check whether the bridge is crossable before choosing a route.</dd></div>
+        <div><dt>Ladders, stairs, and cover</dt><dd>Climb or descend to switch levels. Use pillars and the covered stair to block sight. The dry gallery stays open when the bridge falls.</dd></div>
+        <div><dt>Loot spots and pickups</dt><dd>Check each spot for its fixed result. Collect loose coins, restore stamina with food, or recover health from a rare boost.</dd></div>
+        <div><dt>Artifact and cache</dt><dd>Take the artifact to trigger high alert. Inspect the cache linkage before committing to the coins and losing the bridge.</dd></div>
+        <div><dt>Guard and alert cues</dt><dd>Watch patrols from cover. React to the pickup warning, a guard's visible high-alert cue, or a chase.</dd></div>
+        <div><dt>Exit, bank, and card shop</dt><dd>Cross the threshold to settle the run. Check the payout and use the ember purchase window before preparing the next deck.</dd></div>
+      </dl>
+    </section>
+
+    <section id="examples">
+      <h2>Two runs on the same map</h2>
+      <div class="route">
+        <h3>Run 1 · Leave or take the cache</h3>
+        <p>Reach the artifact with 15 loose coins. Leave across the intact bridge at about minute 14 with 75 points. Or take the 25-coin cache, drop the bridge, and escape through the dry gallery at about minute 22 with 100 points. The exposed ladder and covered stair give two ways to reach the lower landing. A breath upgrade can open the flooded shortcut.</p>
+        <p>The artifact contributes 60 points to this example. Its coin and ember payouts are set separately. The paper test values the bonus at one common card upgrade. <a href="dungeon-run-storyboard.html">First-run storyboard</a></p>
+      </div>
+      <div class="route">
+        <h3>Run 2 · Remember the gallery</h3>
+        <p>Replay the starting depth with the card from the first escape. The bridge is already broken, and you can see the gap from the entrance. The compass points across the gap toward the side vault. Go down the exit ladder and through the dry gallery. On the return, use the exposed ladder or the covered stair depending on where the guard goes.</p>
+        <p>The paper estimate is 18 minutes. Check whether remembering the gallery helps on entry, whether both return routes make sense, and whether the equipped card changes which spots are worth checking. <a href="dungeon-design-todos.md#second-run-paper-test">Second-run notes</a></p>
+      </div>
+    </section>
+
+    <section id="system-map">
+      <h2>System design map</h2>
+      <dl class="system-map">
+        <div><dt>Player and controls</dt><dd>Walk, jump, climb, sprint, hide, pick up loot, and cross the exit. Define movement feel, inputs, health, stamina, and recovery.</dd></div>
+        <div><dt>Enemies and mobs</dt><dd>Give the player a readable patrol, a chase they can break, and a clear high-alert cue. Define sight, sound, search, contact, and later enemy variants.</dd></div>
+        <div><dt>Point of view and camera</dt><dd>Show enough of the route, patrol, gap, and next landing for a decision. Define framing, camera follow, look-ahead, off-screen danger cues, and the HUD.</dd></div>
+        <div><dt>Dungeon and objects</dt><dd>Make the bridge, ladders, stairs, cover, and shortcut readable. Define how routes change and how every map state keeps a path with basic abilities.</dd></div>
+        <div><dt>Deck and loot</dt><dd>Let players equip cards before entry. Define loot spots, what cards can affect, and how an empty or occupied spot reads.</dd></div>
+        <div><dt>Economy and progression</dt><dd>Ember buys cards. Banked coins buy relics, one-use items, select common card upgrades, keys, secret-location maps, and puzzle maps. The first version uses coins and ember. Gold is deferred. Define prices, offers, and the role of the rare upgrade resource later.</dd></div>
+        <div><dt>Pressure and feedback</dt><dd>Show what triggered a warning and what it changed. Define the differences between a noise investigation, a chase, and high alert.</dd></div>
+      </dl>
+    </section>
+
+    <section id="review">
+      <h2>Reviewer notes and open points</h2>
+      <p>Two independent reviews checked the run rules and the systems that support them. Both put cache timing, exit edge cases, and route testing first.</p>
+      <ol>
+        <li><strong>Cache commitment.</strong> Decide whether the player can take the cache before the artifact. The current notes describe the bridge dropping both when the cache opens and when the coins are taken. The run reviewer recommends one visible commitment that grants the coins and drops the bridge. For the broken-bridge replay, decide whether the vault can hold the cache and artifact together and what the cache does in that map state.</li>
+        <li><strong>Extraction edge cases.</strong> Define crossing without the artifact and what happens when lethal damage and a valid exit crossing occur at the same time. Test a clear escape, a threshold crossing during a chase, and a lethal hit short of the door.</li>
+        <li><strong>Route visibility and access.</strong> Test both escapes with no upgrades and zero stamina. Check whether the camera shows the gap, cache linkage, patrol, and cover before a player commits. Check whether the ladder saves time and the stair gives usable cover. Decide what the compass shows after pickup and whether the flooded shortcut is part of the first test.</li>
+        <li><strong>Pressure for the first test.</strong> Artifact pickup, high alert, and sight-based chase are settled. Decide whether to include the bridge crash investigation, the proposed time-based patrol shift, and the warning for staying still. Check how high alert applies if the bridge drops after the artifact pickup and changes the way out.</li>
+        <li><strong>First purchase and deck effect.</strong> Keep score, loose coins, artifact payout, bonus coins, and ember separate. Decide what the starter deck holds and whether the first card offer guarantees a loot card for the second sketch. Compare the loot odds with and without the card and check that revisiting a spot never rerolls it.</li>
+      </ol>
+      <p>Balance values, additional enemy types, and the exact camera behavior belong in their individual designs. Use the worksheet to record decisions or proposals for the next discussion.</p>
+    </section>
+
+    <section id="worksheet">
+      <h2>Editable design worksheet</h2>
+      <p>Open any entry and fill in the attributes you want to discuss. Use <strong>Other attributes or notes</strong> for extra fields or mark a value as a proposal. Copy the Markdown for all filled entries and paste it into the design chat.</p>
+      <p class="muted" id="save-status">Drafts save in this browser when local storage is available.</p>
+      <noscript><p>Enable JavaScript to edit attributes and export Markdown.</p></noscript>
+      <div id="entries"></div>
+
+      <form id="add-entry" class="toolbar">
+        <label class="field" for="entry-name">New entity or system name
+          <input id="entry-name" name="entryName" maxlength="100" required>
+        </label>
+        <button type="submit">Add entry</button>
+      </form>
+
+      <div class="export">
+        <label class="field" for="markdown">Markdown for filled entries
+          <textarea id="markdown" rows="8" readonly spellcheck="false"></textarea>
+        </label>
+        <div class="toolbar">
+          <button id="copy" type="button">Copy Markdown</button>
+          <p id="copy-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="terms">
+      <h2>Terms</h2>
+      <dl class="system-map">
+        <div><dt>Artifact</dt><dd>The required object a player must carry out. It pays coins and ember on extraction.</dd></div>
+        <div><dt>Depth</dt><dd>The selected search tier. It limits where the artifact can appear.</dd></div>
+        <div><dt>Extraction</dt><dd>Crossing the exit with the artifact and settling the run's payout.</dd></div>
+        <div><dt>Ember</dt><dd>Temporary currency for buying cards after a successful extraction.</dd></div>
+        <div><dt>Loot score</dt><dd>Points checked against the optional bonus target.</dd></div>
+        <div><dt>High alert</dt><dd>A lasting state for guards in the escape area. They detect the player faster when they can see them.</dd></div>
+      </dl>
+    </section>
+
+    <footer><a href="Glossy.md">Glossy design index</a> · <a href="dungeon-design-todos.md">Design backlog</a></footer>
+  </main>
+
+  <script>
+    const groups = [
+      {
+        title: "Player and presentation",
+        entries: [
+          ["player", "Player", "Three health. Walk, jump, climb, and sprint. Basic movement works at zero stamina.",
+            ["Starting health and recovery", "Movement, jump, and climb", "Sprint, stamina, and food", "Inputs and interaction reach"]],
+          ["camera", "Point of view and camera", "The game uses a side view.",
+            ["Framing and visible distance", "Follow and look-ahead", "Vertical transitions", "Off-screen danger cues"]],
+          ["hud", "HUD and feedback", "The player needs readable health, stamina, compass, and threat information.",
+            ["Meters", "Compass display", "Loot and bonus progress", "Warning and sound cues"]]
+        ]
+      },
+      {
+        title: "Enemies, hazards, and pressure",
+        entries: [
+          ["guard", "Patrol guard", "A guard chases on sight, checks the last seen position, and deals one damage on contact.",
+            ["Patrol and movement", "Detection and line of sight", "Chase and search", "Contact and grace period"]],
+          ["alert", "High alert", "Artifact pickup alerts guards on open escape routes until the run ends.",
+            ["Affected guards", "Warning and guard cue", "Detection timing", "Interaction with chase and noise"]],
+          ["pressure", "Noise and time pressure", "The bridge crash and time in the dungeon are separate sources of pressure.",
+            ["Noise sources and range", "Investigation priority", "Time trigger and effect", "Waiting and hiding rules"]],
+          ["flies", "Flies warning", "A proposed warning for staying in one spot too long.",
+            ["Trigger", "Warning and reaction time", "Guard response", "How the player clears it"]],
+          ["hazards", "Environmental hazards", "Hazard damage remains open.",
+            ["Hazard type and warning", "Trigger and damage", "Recovery or respawn point", "Safe route"]],
+          ["mobs", "Other mobs", "Later design. Add individual entries when enemy types are known.",
+            ["Name and role", "Movement and sensing", "Interaction with the player", "Counterplay"]],
+          ["boss", "Final boss", "Later design.",
+            ["Role in progression", "Encounter trigger", "Player objective", "Outcome and reward"]]
+        ]
+      },
+      {
+        title: "Map and route objects",
+        entries: [
+          ["dungeon", "Dungeon, rooms, and depth", "The base map is fixed. Depth limits artifact placement.",
+            ["Rooms and connections", "Depth unlock and placement", "State changes between runs", "Basic route guarantee"]],
+          ["exit", "Entrance and exit threshold", "Crossing with the artifact completes extraction immediately.",
+            ["Entry and start condition", "Threshold and visual cue", "Requirements", "Failure or early return cases"]],
+          ["bridge", "Bridge", "The cache can drop the bridge. It starts broken in the second sketch.",
+            ["States and visibility", "Trigger and timing", "Noise", "Alternative route"]],
+          ["gate", "Gate and door", "Connections can change state.",
+            ["States", "Open and close conditions", "Readability and interaction", "Alternative route"]],
+          ["ladder", "Exposed ladder and exit ladder", "Basic climbing works at zero stamina.",
+            ["Location and access", "Climb behavior", "Exposure and tells", "Alternate path"]],
+          ["stair", "Covered stair", "A slower route between the vault and lower landing.",
+            ["Path and direction", "Cover locations", "Guard approach", "Time versus exposure"]],
+          ["vault", "Junction and side vault", "The junction exposes the choice between the bridge and the vault detour.",
+            ["Room connections", "Artifact and cache placements", "What the player can see", "Guard routes"]],
+          ["gallery", "Dry gallery and lower landing", "The dry gallery connects the lower landing and the exit ladder.",
+            ["Connections", "Landmarks and cover", "Patrol positions", "Route readability"]],
+          ["cover", "Cover and hiding spots", "Cover blocks guard sight.",
+            ["Cover type and placement", "Enter and leave", "What sight it blocks", "How guards search it"]],
+          ["water", "Flooded shortcut and breath upgrade", "The upgrade opens an optional route below the gallery.",
+            ["Entry and exit", "Breath and swimming", "Upgrade source", "Hazards and dry alternative"]],
+          ["secrets", "Secret rooms and puzzles", "Some secret rooms can vary between runs. Puzzle details are later design.",
+            ["Room or puzzle type", "Discovery clue", "Entry requirement", "Reward"]]
+        ]
+      },
+      {
+        title: "Items, deck, and economy",
+        entries: [
+          ["artifact", "Artifact and pickup site", "The player needs it to extract. Pickup triggers high alert.",
+            ["Placement and appearance", "Pickup interaction", "Alert and pickup cue", "Score, coins, and ember"]],
+          ["compass", "Compass", "It points straight to the artifact, even when the route is blocked.",
+            ["Direction and update", "How the player reads it", "Visibility", "Behavior after pickup"]],
+          ["cache", "Coin cache", "The first sketch adds 25 coins and drops the bridge.",
+            ["Placement and contents", "Open interaction", "Consequence preview", "Map change"]],
+          ["loot", "Loot spot and loose coins", "Eligible spots roll at entry and keep the result for the run.",
+            ["Spot cues", "Eligibility and odds", "Pickup and carried value", "Card effects"]],
+          ["food", "Food", "Food restores stamina. It appears more often than health boosts.",
+            ["Spawn locations", "Pickup or use", "Stamina restored", "Carry and expiry"]],
+          ["health", "Health boost", "Health recovery pickups are rare.",
+            ["Spawn locations", "Pickup or use", "Health restored", "Carry and expiry"]],
+          ["deck", "Deck and loadout", "The player equips cards before entering.",
+            ["Slots and rules", "Equip timing", "Stacking", "Starting loadout"]],
+          ["card", "Card and card upgrades", "Loot cards improve eligible loot rolls. Ember buys cards after extraction.",
+            ["Card name and tier", "Effect and affected spots", "Ember price", "Upgrade effect and cost"]],
+          ["coins", "Bank and coin economy", "Coins carry over after extraction.",
+            ["Sources and payout", "Spending and prices", "Failure rules", "What the bank shows"]],
+          ["ember", "Ember and card shop", "Unspent ember expires when the post-run card shop closes.",
+            ["Ember sources", "Shop timing and offers", "Purchase and expiry", "First-run card guarantee"]],
+          ["bonus", "Loot score and bonus", "Reaching the target pays extra banked coins on extraction.",
+            ["Score sources", "Target", "Bonus payout", "How the player sees the tradeoff"]],
+          ["outcome", "Run outcomes and progression", "Extracting banks loot. Health reaching zero loses loot from this attempt.",
+            ["Exit without the artifact", "Lethal hit at the exit", "Saved progress", "Next depth unlock"]],
+          ["relic", "Relic", "Banked coins can buy relics. Enemy tracking is a proposed example.",
+            ["Name and effect", "Purchase and equip", "Duration and limits", "What it reveals"]],
+          ["consumable", "One-use item", "A planned coin purchase.",
+            ["Name and effect", "Trigger and duration", "Cost", "Carry and loss rules"]],
+          ["keys", "Keys, secret maps, and puzzle maps", "Planned coin purchases for finding or reaching secrets.",
+            ["Item type and clue", "Where it leads", "Cost", "Use and expiry"]],
+          ["rare-resource", "Rare card-upgrade resource", "Later design. Gold is deferred.",
+            ["Name and source", "How it carries over", "What it upgrades", "Cost and rarity"]]
+        ]
+      }
+    ];
+
+    const storageKey = "project-do2-run-worksheet-v1";
+    const entryList = document.querySelector("#entries");
+    const inputName = document.querySelector("#entry-name");
+    const markdown = document.querySelector("#markdown");
+    const copyStatus = document.querySelector("#copy-status");
+    let draft = { values: {}, custom: [] };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved && saved.values && Array.isArray(saved.custom)) draft = saved;
+    } catch {
+      document.querySelector("#save-status").textContent = "Browser storage is unavailable. Copy your notes before closing the page.";
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(draft));
+      } catch {
+        document.querySelector("#save-status").textContent = "Drafts could not be saved. Copy your notes before closing the page.";
+      }
+    }
+
+    function renderEntry([id, title, description, attributes]) {
+      const details = document.createElement("details");
+      details.id = "edit-" + id;
+      const summary = document.createElement("summary");
+      summary.textContent = title;
+      details.append(summary);
+
+      const editor = document.createElement("div");
+      editor.className = "editor";
+      if (description) {
+        const context = document.createElement("p");
+        context.className = "muted";
+        context.textContent = description;
+        editor.append(context);
+      }
+
+      const fields = document.createElement("div");
+      fields.className = "fields";
+      for (const [index, name] of [...attributes, "Other attributes or notes"].entries()) {
+        const label = document.createElement("label");
+        const area = document.createElement("textarea");
+        label.className = "field";
+        label.textContent = name;
+        area.rows = 2;
+        area.id = id + "-field-" + index;
+        label.htmlFor = area.id;
+        area.value = draft.values[id]?.[name] ?? "";
+        area.addEventListener("input", () => {
+          draft.values[id] ??= {};
+          draft.values[id][name] = area.value;
+          save();
+          updateMarkdown();
+        });
+        label.append(area);
+        fields.append(label);
+      }
+      editor.append(fields);
+      details.append(editor);
+      return details;
+    }
+
+    function renderGroup(title, entries) {
+      const heading = document.createElement("h3");
+      heading.className = "group";
+      heading.textContent = title;
+      entryList.append(heading);
+      const list = document.createElement("div");
+      for (const entry of entries) list.append(renderEntry(entry));
+      entryList.append(list);
+      return list;
+    }
+
+    function updateMarkdown() {
+      const sections = [];
+      const entries = [...groups.flatMap(group => group.entries), ...draft.custom];
+      for (const [id, title, , attributes] of entries) {
+        const bullets = [];
+        for (const name of [...attributes, "Other attributes or notes"]) {
+          const value = draft.values[id]?.[name]?.trim();
+          if (value) bullets.push("- **" + name + ":** " + value.replace(/\n/g, "\n  "));
+        }
+        if (bullets.length) sections.push("## " + title + "\n\n" + bullets.join("\n"));
+      }
+      markdown.value = sections.length ? "# Dungeon design notes\n\n" + sections.join("\n\n") : "";
+      copyStatus.textContent = "";
+      document.querySelector("#copy").disabled = !sections.length;
+    }
+
+    for (const group of groups) renderGroup(group.title, group.entries);
+    const customList = renderGroup("Your entries", draft.custom);
+    updateMarkdown();
+
+    document.querySelector("#add-entry").addEventListener("submit", event => {
+      event.preventDefault();
+      const title = inputName.value.trim();
+      if (!title) return;
+      const id = "custom-" + (draft.custom.length + 1);
+      const entry = [id, title, "", ["Role", "Player interaction", "States or values", "Rules and outcomes"]];
+      draft.custom.push(entry);
+      save();
+      const details = renderEntry(entry);
+      customList.append(details);
+      details.open = true;
+      details.querySelector("textarea").focus();
+      inputName.value = "";
+    });
+
+    document.querySelector("#copy").addEventListener("click", async () => {
+      if (!markdown.value) return;
+      try {
+        await navigator.clipboard.writeText(markdown.value);
+        copyStatus.textContent = "Markdown copied.";
+      } catch {
+        markdown.focus();
+        markdown.select();
+        copyStatus.textContent = "Markdown selected. Press Ctrl+C or Command+C to copy.";
+      }
+    });
+  </script>
+</body>
+</html>
